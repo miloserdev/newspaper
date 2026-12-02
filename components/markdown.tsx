@@ -12,6 +12,7 @@ import "highlight.js/styles/github-dark.css";
 import { isValidElement, type ComponentProps, type ReactElement, type ReactNode } from "react";
 import { AlertOctagon, AlertTriangle, CheckCircle2, Info, Lightbulb, Quote, type LucideIcon } from "lucide-react";
 import { CopyButton } from "./copy-button";
+import { Mermaid } from "./mermaid";
 import type { Doc } from "@/lib/content";
 import { preprocess } from "@/lib/markdown";
 
@@ -28,6 +29,7 @@ function Pre({ children }: { children?: ReactNode }) {
   const code = isValidElement(children) ? (children as ReactElement<{ className?: string; children?: ReactNode }>) : null;
   const lang = /language-([\w+-]+)/.exec(code?.props.className ?? "")?.[1];
   const text = textOf(children).replace(/\n$/, "");
+  if (lang === "mermaid") return <Mermaid chart={text} />;
   return (
     <div className="not-prose my-6 overflow-hidden rounded-lg border bg-[#0d1117]">
       <div className="flex h-9 items-center justify-between border-b border-white/10 bg-white/[0.03] pl-4 pr-2">

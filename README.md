@@ -7,6 +7,7 @@
 - **Just files.** The site structure is built by walking the content directory. Sort order comes from file creation time; edits show up as "updated".
 - **fumadocs-style metadata.** `title`, `description`, `tags` from the frontmatter, and `meta.json` per directory (`title`, `description`, `icon`, `color`, `pages`) for the menu.
 - **Obsidian-friendly.** `[[wikilinks]]`, `![[image.png]]` embeds, callouts (`> [!note]`), nested folders.
+- **Mermaid diagrams.** A fenced `mermaid` block becomes an SVG diagram in the browser, lazy-loaded only on pages that use one; it follows the light/dark theme and falls back to the source if the diagram is malformed.
 - **Search out of the box.** Full-text, typo-tolerant, runs in the browser from a prebuilt index — no server, no external service — <kbd>Ctrl</kbd>+<kbd>K</kbd>.
 - **Static export.** `npm run build:static` produces a plain HTML site (`out/`) — GitHub Pages workflow included.
 - **Infinite scroll** in the feed and in the `<NewsList />` component.
@@ -254,7 +255,7 @@ Renders a list of posts that loads more as you scroll. Handy for `index.mdx`.
 
 ### Supported markdown
 
-GFM (tables, task lists, strikethrough), syntax-highlighted code with a copy button, Obsidian callouts (`note`, `info`, `tip`, `success`, `warning`, `danger`, `error`, `quote`), `[[wikilinks]]` and `![[embeds]]`, raw HTML. `.mdx` files are read as markdown — `import`/`export` lines are dropped, JSX components are not rendered.
+GFM (tables, task lists, strikethrough), syntax-highlighted code with a copy button, Obsidian callouts (`note`, `info`, `tip`, `success`, `warning`, `danger`, `error`, `quote`), `[[wikilinks]]` and `![[embeds]]`, raw HTML. A fenced `mermaid` block renders client-side as an SVG diagram (lazy-loaded, theme-aware; malformed diagrams fall back to the source code block). `.mdx` files are read as markdown — `import`/`export` lines are dropped, JSX components are not rendered.
 
 ## Project layout
 
