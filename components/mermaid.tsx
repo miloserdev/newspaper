@@ -20,6 +20,12 @@ export function Mermaid({ chart }: { chart: string }) {
           securityLevel: "strict",
           suppressErrorRendering: true,
           theme: resolvedTheme === "light" ? "neutral" : "dark",
+          htmlLabels: true,
+          markdownAutoWrap: true,
+          wrap: true,
+          flowchart: { useMaxWidth: false, wrappingWidth: 260 },
+          sequence: { useMaxWidth: false, wrap: true, wrapPadding: 8 },
+          state: { useMaxWidth: false },
         });
         const { svg } = await mermaid.render(`mermaid-${uid}`, chart);
         if (cancelled) return;
@@ -49,7 +55,7 @@ export function Mermaid({ chart }: { chart: string }) {
     <div
       role="img"
       aria-label="Mermaid diagram"
-      className="not-prose my-6 flex justify-center overflow-x-auto [&_svg]:h-auto [&_svg]:max-w-full"
+      className="not-prose my-6 overflow-x-auto [&_svg]:mx-auto [&_svg]:block [&_svg]:max-w-none"
       dangerouslySetInnerHTML={{ __html: svg }}
     />
   );
