@@ -39,6 +39,8 @@ export interface Site {
   description: string;
   icon: string;
   color: string;
+  /** Absolute site origin for sitemap/robots, e.g. https://example.com (root meta.json `url` or $SITE_URL) */
+  url: string;
 }
 
 export interface Doc {
@@ -451,6 +453,7 @@ function readSite(): Site {
     description: str(meta.description, ""),
     icon: str(meta.icon, "BookOpen"),
     color: str(meta.color, ""),
+    url: str(meta.url, process.env.SITE_URL ?? ""),
   };
 }
 

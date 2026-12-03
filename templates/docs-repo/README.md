@@ -21,6 +21,7 @@ Root `meta.json` example:
   "title": "docs",
   "description": "documentation from markdown files",
   "icon": "BookOpen",
+  "url": "https://example.com",
   "links": [{ "title": "@miloserdev", "href": "https://miloser.dev" }],
   "scripts": [{ "raw": "<script data-goatcounter=\"https://<you>.goatcounter.com/count\" async src=\"//gc.zgo.at/count.js\"></script>" }],
   "pages": ["---Menu---", "readme", "---", "..."]

@@ -89,8 +89,15 @@ The site name, tagline, icon and the menu links are taken from the root `meta.js
   "title": "docs",
   "description": "documentation from markdown files",
   "icon": "BookOpen",
+  "url": "https://example.com",
   "links": [{ "title": "My site", "href": "https://example.com" }]
 }
+```
+
+`url` is the absolute origin used by the generated `/sitemap.xml` and `/robots.txt`; `$SITE_URL` overrides it, and without either the first absolute menu link is used. The deployment base path (`BASE_PATH=/docs`) is added automatically:
+
+```xml
+<loc>https://example.com/docs/linux/kernel/vfs</loc>
 ```
 
 ### Analytics and other scripts
@@ -163,7 +170,7 @@ Relative links between posts work as in Obsidian and on GitHub: `[x](./other.md)
 
 ```
 content/
-├── meta.json            # the site itself: title, description, icon, pages
+├── meta.json            # the site itself: title, description, icon, url, pages
 ├── index.mdx            # home page (optional)
 ├── news/
 │   ├── meta.json        # { "root": true, ... } → a menu item
@@ -201,7 +208,7 @@ A directory with `"root": true` becomes a menu item.
 | `order` | optional number, orders items when `pages` doesn't |
 | `pages` | ordering, see below |
 
-`meta.json` in the **content root** describes the site: `title` is the site name, `description` the tagline, `icon` the logo.
+`meta.json` in the **content root** describes the site: `title` is the site name, `description` the tagline, `icon` the logo, `url` the absolute origin used in `sitemap.xml` and `robots.txt`.
 
 Folders in parentheses, like `(root)`, are not part of the URL. Files outside any `root` folder are ignored.
 
