@@ -29,6 +29,22 @@ export type MenuItem =
   | { kind: "section"; section: Section }
   | { kind: "separator"; label: string; depth: number };
 
+export interface RobotsRule {
+  userAgent: string | string[];
+  allow?: string | string[];
+  disallow?: string | string[];
+  crawlDelay?: number;
+}
+
+export interface RobotsConfig {
+  /** Replaces the default `User-agent: * / Allow: /` group */
+  rules?: RobotsRule | RobotsRule[];
+  /** `false` omits Sitemap; a string/array overrides the generated URL; default = sitemap.xml */
+  sitemap?: string | string[] | boolean;
+  /** `false` omits Host; a string overrides it; default = the site origin */
+  host?: string | boolean;
+}
+
 export interface Site {
   /** <script> tags for every page's <head> (root meta.json `scripts`) */
   scripts: ScriptTag[];
@@ -41,6 +57,8 @@ export interface Site {
   color: string;
   /** Absolute site origin for sitemap/robots, e.g. https://example.com (root meta.json `url` or $SITE_URL) */
   url: string;
+  /** Custom robots.txt rules (root meta.json `robots`) */
+  robots: RobotsConfig | null;
 }
 
 export interface Doc {
@@ -454,6 +472,10 @@ function readSite(): Site {
     icon: str(meta.icon, "BookOpen"),
     color: str(meta.color, ""),
     url: str(meta.url, process.env.SITE_URL ?? ""),
+    robots:
+      meta.robots && typeof meta.robots === "object" && !Array.isArray(meta.robots)
+        ? (meta.robots as RobotsConfig)
+        : null,
   };
 }
 
