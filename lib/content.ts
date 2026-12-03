@@ -485,11 +485,17 @@ export function getSection(slug: string) {
   return getSections().find((s) => s.slug === slug);
 }
 
-/** Section posts together with nested sections */
+/** `index.md(x)` of a root section: opens first and leads its feed */
+const isIndex = (d: Doc) => d.slug.length === 1 && d.slug[0].toLowerCase() === "index";
+
+/** Section posts together with nested sections; the section's own index goes first */
 export function getSectionDocs(slug: string) {
   const set = subtree(slug);
   const docs = getDocs().filter((d) => set.has(d.section));
-  return orderByPages(docs, slug, scan().sections.find((x) => x.slug === slug)?.pages ?? []);
+  const ordered = orderByPages(docs, slug, scan().sections.find((x) => x.slug === slug)?.pages ?? []);
+  const idx = ordered.findIndex((d) => d.section === slug && isIndex(d));
+  if (idx > 0) ordered.unshift(ordered.splice(idx, 1)[0]);
+  return ordered;
 }
 
 /** Posts named in `pages` are pinned in that order; "..." marks where the rest (by date) goes */
@@ -566,8 +572,6 @@ export function fmtDate(ms: number) {
     year: "numeric",
   });
 }
-
-const isIndex = (d: Doc) => d.slug.length === 1 && d.slug[0].toLowerCase() === "index";
 
 /** What to open when entering a section: index.md(x) in the directory root, otherwise the first post in the feed */
 export function getLandingDoc(slug: string): Doc | undefined {

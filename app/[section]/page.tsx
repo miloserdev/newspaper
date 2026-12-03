@@ -11,10 +11,7 @@ export default async function SectionPage({ params }: { params: Promise<{ sectio
   const slug = decodeURIComponent((await params).section);
   const doc = getLandingDoc(slug);
   if (!doc) return <EmptyReader />;
-  return (
-    <>
-      <AutoOpen href={doc.href} />
-      <ArticleView doc={doc} className="hidden lg:block" back={false} />
-    </>
-  );
+  const isIndex = doc.slug.length === 1 && doc.slug[0].toLowerCase() === "index";
+  if (!isIndex) return <AutoOpen href={doc.href} />;
+  return <ArticleView doc={doc} className="hidden lg:block" back={false} />;
 }
