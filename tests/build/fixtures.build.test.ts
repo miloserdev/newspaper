@@ -26,31 +26,32 @@ before(() => {
 test("every post and section of the awkward vault becomes a page", () => {
   for (const f of [
     "index.html",
-    "handbook.html",
-    "handbook/setup.html",
-    "news/2026/launch.html", // folder 2026 stays in the URL
-    "news/old post.html", // "(archive)" group is not part of the URL
-    "notes-ru/Привет мир.html", // cyrillic + space
-    "nested-ru/глубоко.html", // section nested inside another section
-    "tag/project~alpha.html", // a tag with a slash
-    "tag/заметка.html",
+    "handbook/index.html",
+    "handbook/setup/index.html",
+    "news/2026/index.html", // folder URL without a document of its own
+    "news/2026/launch/index.html", // folder 2026 stays in the URL
+    "news/old post/index.html", // "(archive)" group is not part of the URL
+    "notes-ru/Привет мир/index.html", // cyrillic + space
+    "nested-ru/глубоко/index.html", // section nested inside another section
+    "tag/project~alpha/index.html", // a tag with a slash
+    "tag/заметка/index.html",
     "404.html",
   ]) assert.ok(fs.existsSync(path.join(out, f)), `missing ${f}`);
 });
 
 test("relative links between posts are rewritten to site URLs", () => {
   const links = hrefs(read("handbook/index.html"));
-  assert.ok(links.includes("/fx/handbook/setup"), "./setup.md");
-  assert.ok(links.includes("/fx/news/2026/launch#intro"), "../news/2026/launch.md#intro");
-  assert.ok(links.includes("/fx/news/old%20post"), "<../news/(archive)/old post.md>");
+  assert.ok(links.includes("/fx/handbook/setup/"), "./setup.md");
+  assert.ok(links.includes("/fx/news/2026/launch/#intro"), "../news/2026/launch.md#intro");
+  assert.ok(links.includes("/fx/news/old%20post/"), "<../news/(archive)/old post.md>");
   assert.ok(!links.includes("setup"), "extension-less relative link must be rewritten too");
   assert.ok(!links.some((l) => l.endsWith(".md")), "no link may keep a .md target");
 });
 
 test("wikilinks, embeds and images resolve under the base path", () => {
-  const setup = read("handbook/setup.html");
-  assert.ok(hrefs(setup).includes("/fx/news/2026/launch"), "[[Launch]]");
-  assert.ok(hrefs(setup).some((l) => decodeURIComponent(l) === "/fx/notes-ru/Привет мир"), "[[Привет мир]]");
+  const setup = read("handbook/setup/index.html");
+  assert.ok(hrefs(setup).includes("/fx/news/2026/launch/"), "[[Launch]]");
+  assert.ok(hrefs(setup).some((l) => decodeURIComponent(l) === "/fx/notes-ru/Привет мир/"), "[[Привет мир]]");
   assert.match(setup, /src="\/fx\/files\/handbook\/img\/diagram\.svg"/);
   assert.ok(fs.existsSync(path.join(out, "files/handbook/img/diagram.svg")));
 });
@@ -69,7 +70,7 @@ test("site metadata comes from the vault's root meta.json", () => {
 });
 
 test("scripts from the root meta.json land in the <head> of every page (analytics)", () => {
-  for (const f of ["index.html", "handbook/setup.html", "news/2026/launch.html", "404.html"]) {
+  for (const f of ["index.html", "handbook/setup/index.html", "news/2026/launch/index.html", "404.html"]) {
     const head = read(f).match(/<head>([\s\S]*?)<\/head>/)![1];
     assert.match(head, /<script[^>]*data-goatcounter="https:\/\/example\.goatcounter\.com\/count"[^>]*>/, `goatcounter in ${f}`);
     assert.match(head, /src="\/\/gc\.zgo\.at\/count\.js"/, `src in ${f}`);

@@ -604,6 +604,39 @@ export function getLandingDoc(slug: string): Doc | undefined {
   return own.find(isIndex) ?? getSectionDocs(slug)[0];
 }
 
+/** Landing document for a folder inside a section: its index.md(x), otherwise the first post in that subtree */
+export function getFolderLanding(section: string, folder: string[]): Doc | undefined {
+  const key = folder.join("/");
+  const docs = getDocs().filter(
+    (d) =>
+      d.section === section &&
+      d.slug.length > folder.length &&
+      d.slug.slice(0, folder.length).join("/") === key,
+  );
+  return (
+    docs.find((d) => d.slug.length === folder.length + 1 && d.slug[d.slug.length - 1].toLowerCase() === "index") ??
+    docs[0]
+  );
+}
+
+/** Static params for folder URLs that have no document of their own but contain posts */
+export function getFolderParams(): { section: string; slug: string[] }[] {
+  const docs = getDocs();
+  const pages = new Set(docs.map((d) => `${d.section}/${d.slug.join("/")}`));
+  const seen = new Set<string>();
+  const out: { section: string; slug: string[] }[] = [];
+  for (const doc of docs) {
+    for (let i = 1; i < doc.slug.length; i++) {
+      const slug = doc.slug.slice(0, i);
+      const key = `${doc.section}/${slug.join("/")}`;
+      if (pages.has(key) || seen.has(key)) continue;
+      seen.add(key);
+      out.push({ section: doc.section, slug });
+    }
+  }
+  return out;
+}
+
 /** Home: index.md(x) in the contentDir root (not part of sections or search) */
 export function getRootIndex(): Doc | undefined {
   const file = ["index.md", "index.mdx"].map((n) => path.join(/*turbopackIgnore: true*/ ROOT, n)).find((f) => fs.existsSync(f));

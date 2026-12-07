@@ -8,7 +8,7 @@ import {
   tagSlug,
   type Doc,
 } from "@/lib/content";
-import { absoluteUrl } from "@/lib/seo";
+import { pageUrl } from "@/lib/seo";
 
 export const dynamic = "force-static";
 
@@ -22,25 +22,25 @@ export default function sitemap(): MetadataRoute.Sitemap {
     if (!entries.has(url)) entries.set(url, { url, lastModified, priority, changeFrequency });
   };
 
-  add(absoluteUrl("/"), new Date(lastUpdated() || Date.now()), 1, "daily");
+  add(pageUrl("/"), new Date(lastUpdated() || Date.now()), 1, "daily");
 
   for (const doc of getDocs()) {
     // an index document is served at its section URL, which is added below
     if (isIndex(doc)) continue;
-    add(absoluteUrl(doc.href), new Date(doc.updated), 0.8, "monthly");
+    add(pageUrl(doc.href), new Date(doc.updated), 0.8, "monthly");
   }
 
   for (const section of getSections()) {
     const landing = getLandingDoc(section.slug);
     if (!landing || !isIndex(landing)) continue;
-    add(absoluteUrl(`/${section.slug}`), new Date(landing.updated), 0.7, "monthly");
+    add(pageUrl(`/${section.slug}`), new Date(landing.updated), 0.7, "monthly");
   }
 
   for (const tag of getAllTags()) {
     const slug = encodeURIComponent(tagSlug(tag));
     const docs = getDocs().filter((doc) => doc.tags.some((t) => tagSlug(t) === tagSlug(tag)));
     const updated = docs.reduce((max, doc) => Math.max(max, doc.updated), 0);
-    add(absoluteUrl(`/tag/${slug}`), new Date(updated || Date.now()), 0.5, "weekly");
+    add(pageUrl(`/tag/${slug}`), new Date(updated || Date.now()), 0.5, "weekly");
   }
 
   return [...entries.values()];
