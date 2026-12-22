@@ -59,6 +59,8 @@ export interface Site {
   url: string;
   /** Custom robots.txt rules (root meta.json `robots`) */
   robots: RobotsConfig | null;
+  /** Optional raw Markdown base URL, e.g. https://raw.githubusercontent.com/user/repo/master (root meta.json `source`) */
+  source: string;
 }
 
 export interface Doc {
@@ -221,6 +223,28 @@ export function toPlain(md: string): string {
     .trim();
 }
 
+/** Fallback description: the first blockquote (the note's one-line summary), else the first paragraph */
+function deriveDescription(body: string): string {
+  const lines = body.split(/\r?\n/);
+  for (let i = 0; i < lines.length; i++) {
+    if (!/^\s{0,3}>\s?/.test(lines[i])) continue;
+    const quote: string[] = [];
+    while (i < lines.length && /^\s{0,3}>\s?/.test(lines[i])) {
+      quote.push(lines[i].replace(/^\s{0,3}>\s?/, ""));
+      i++;
+    }
+    const text = toPlain(quote.join(" ").replace(/^\[![A-Z]+\]\s*/, ""));
+    if (text) return text;
+  }
+  for (const block of body.split(/\r?\n\s*\r?\n/)) {
+    const line = block.trim();
+    if (!line || /^(#{1,6}\s|```|~~~|\||-{3,}|<)/.test(line)) continue;
+    const text = toPlain(line);
+    if (text) return text.slice(0, 300);
+  }
+  return "";
+}
+
 const asArray = (v: unknown): string[] =>
   Array.isArray(v)
     ? v.map(String)
@@ -293,7 +317,9 @@ function parseFile(file: string, stat: fs.Stats, section: Section): Doc | null {
     href: `/${section.slug}/${slug.map(encodeURIComponent).join("/")}`,
     title,
     description:
-      typeof data.description === "string" ? data.description : "",
+      typeof data.description === "string" && data.description.trim()
+        ? data.description.trim()
+        : deriveDescription(body),
     tags: asArray(data.tags),
     date,
     updated: modified,
@@ -476,6 +502,7 @@ function readSite(): Site {
       meta.robots && typeof meta.robots === "object" && !Array.isArray(meta.robots)
         ? (meta.robots as RobotsConfig)
         : null,
+    source: str(meta.source, "").replace(/\/+$/, ""),
   };
 }
 

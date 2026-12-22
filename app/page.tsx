@@ -1,9 +1,28 @@
+import type { Metadata } from "next";
 import { getHomeLanding, getRootIndex, getSite } from "@/lib/content";
+import { pageUrl } from "@/lib/seo";
 import { queryFeed } from "@/lib/feed";
 import { Feed } from "@/components/feed";
 import { EmptyReader } from "@/components/empty-reader";
 import { ArticleView } from "@/components/article";
 import { AutoOpen } from "@/components/auto-open";
+
+export function generateMetadata(): Metadata {
+  const site = getSite();
+  const url = pageUrl("/");
+  return {
+    title: { absolute: site.title },
+    description: site.description,
+    alternates: { canonical: url },
+    openGraph: {
+      title: site.title,
+      description: site.description,
+      url,
+      siteName: site.title,
+      type: "website",
+    },
+  };
+}
 
 /** Home: global feed. On the right — index.md from the contentDir root, otherwise the first article, otherwise the splash screen */
 export default function Home() {

@@ -7,12 +7,21 @@ import { SearchProvider } from "@/components/search";
 import { SectionIcon } from "@/components/icons";
 import { Analytics } from "@/components/analytics";
 import { toReactProps } from "@/lib/script-tags";
+import { BASE_PATH } from "@/lib/base-path";
+import { jsonLdString, websiteJsonLd } from "@/lib/jsonld";
 
 export function generateMetadata(): Metadata {
   const site = getSite();
+  let metadataBase: URL | undefined;
+  try {
+    if (site.url) metadataBase = new URL(site.url);
+  } catch {
+    // ignore a malformed root meta url; pages still emit absolute canonical links when available
+  }
   return {
     title: { default: site.title, template: `%s — ${site.title}` },
     description: site.description,
+    ...(metadataBase ? { metadataBase } : {}),
   };
 }
 
@@ -21,6 +30,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: jsonLdString(websiteJsonLd()) }}
+        />
+        <link rel="alternate" type="text/plain" title="llms.txt" href={`${BASE_PATH}/llms.txt`} />
+        <link rel="alternate" type="text/plain" title="llms-full.txt" href={`${BASE_PATH}/llms-full.txt`} />
         {/* scripts from the root meta.json (analytics, …) */}
         {site.scripts.map((t, i) => (
           <script key={i} {...toReactProps(t.attrs)} dangerouslySetInnerHTML={t.inline ? { __html: t.inline } : undefined} />

@@ -69,6 +69,19 @@ test("site metadata comes from the vault's root meta.json", () => {
   assert.ok(hrefs(home).includes("https://example.com"));
 });
 
+test("pages expose canonical, Open Graph and JSON-LD metadata; llms-full.txt is generated", () => {
+  const setup = read("handbook/setup/index.html");
+  const head = setup.match(/<head>([\s\S]*?)<\/head>/)![1];
+  assert.match(head, /<link rel="canonical" href="https:\/\/example\.com\/fx\/handbook\/setup\/"/);
+  assert.match(head, /<meta property="og:type" content="article"/);
+  assert.match(head, /<link rel="alternate" type="text\/plain" title="llms-full\.txt" href="\/fx\/llms-full\.txt"/);
+  assert.match(setup, /<script type="application\/ld\+json">[^<]*"@type":"TechArticle"/);
+  assert.match(setup, /<script type="application\/ld\+json">[^<]*"@type":"BreadcrumbList"/);
+  assert.ok(fs.existsSync(path.join(out, "llms-full.txt")), "missing llms-full.txt");
+  const full = read("llms-full.txt");
+  assert.ok(full.includes("Setup") && full.includes("https://example.com/fx/handbook/setup/"));
+});
+
 test("scripts from the root meta.json land in the <head> of every page (analytics)", () => {
   for (const f of ["index.html", "handbook/setup/index.html", "news/2026/launch/index.html", "404.html"]) {
     const head = read(f).match(/<head>([\s\S]*?)<\/head>/)![1];

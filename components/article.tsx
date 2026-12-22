@@ -5,6 +5,7 @@ import { BASE_PATH } from "@/lib/base-path";
 import { Markdown } from "@/components/markdown";
 import { Toc } from "@/components/toc";
 import { Badge } from "@/components/ui/badge";
+import { articleJsonLd, jsonLdString } from "@/lib/jsonld";
 
 export function ArticleView({ doc, className = "", back = true }: { doc: Doc; className?: string; back?: boolean }) {
   // accent color of the section (meta.json `color`); the root index uses the site's color
@@ -13,6 +14,10 @@ export function ArticleView({ doc, className = "", back = true }: { doc: Doc; cl
 
   return (
     <article className={`min-w-0 flex-1 overflow-y-auto ${className}`}>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: jsonLdString(articleJsonLd(doc)) }}
+      />
       <div className="mx-auto flex max-w-[76rem] items-start gap-12 px-5 py-6 sm:px-8 sm:py-8">
       <div className="min-w-0 max-w-3xl flex-1">
         {back && <Link href={`/${doc.section}`} className="mb-4 inline-flex items-center gap-1 text-sm text-muted-foreground lg:hidden">
