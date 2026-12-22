@@ -49,8 +49,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: jsonLdString(websiteJsonLd()) }}
         />
+        <link rel="sitemap" type="application/xml" href={`${BASE_PATH}/sitemap.xml`} />
         <link rel="alternate" type="text/plain" title="llms.txt" href={`${BASE_PATH}/llms.txt`} />
         <link rel="alternate" type="text/plain" title="llms-full.txt" href={`${BASE_PATH}/llms-full.txt`} />
+        <meta httpEquiv="Content-Signal" content="ai-train=no, search=yes, ai-input=yes" />
+        <meta name="content-signal" content="ai-train=no, search=yes, ai-input=yes" />
+        <meta name="ai-content-declaration" content="ai-train=no, search=yes, ai-input=yes" />
         {/* scripts from the root meta.json (analytics, …) */}
         {site.scripts.map((t, i) => (
           <script key={i} {...toReactProps(t.attrs)} dangerouslySetInnerHTML={t.inline ? { __html: t.inline } : undefined} />
@@ -66,7 +70,18 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 ? { kind: "section" as const, title: m.section.title, slug: m.section.slug, count: m.section.count, depth: m.section.depth, icon: <SectionIcon name={m.section.icon} color={m.section.color} className="size-4" /> }
                 : m,
             )} links={site.links} />
-            <main className="flex min-h-0 min-w-0 flex-1">{children}</main>
+            <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+              <main className="flex min-h-0 min-w-0 flex-1">{children}</main>
+              <footer className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-t px-4 py-2 text-xs text-muted-foreground">
+                <span>{site.title}</span>
+                <nav aria-label="Footer" className="flex flex-wrap items-center gap-3">
+                  {site.links.map((l) => (
+                    <a key={l.href} href={l.href} target="_blank" rel="noreferrer" className="hover:text-foreground">{l.title}</a>
+                  ))}
+                  <a href={`${BASE_PATH}/llms.txt`} className="hover:text-foreground">llms.txt</a>
+                </nav>
+              </footer>
+            </div>
           </div>
         </SearchProvider>
         </ThemeProvider>

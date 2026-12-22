@@ -29,8 +29,8 @@ export function Sidebar({ siteName, siteIcon, items, links }: Props) {
       {/* mobile top bar */}
       <header className="shrink-0 border-b lg:hidden">
         <div className="flex h-12 items-center justify-between px-4">
-          <Link href="/" className="flex items-center gap-2 font-semibold">
-            {siteIcon} {siteName}
+          <Link href="/" className="flex min-w-0 items-center gap-2 font-semibold">
+            {siteIcon} <span className="truncate">{siteName}</span>
           </Link>
           <div className="flex items-center gap-3">
             <button onClick={open} aria-label="Search"><Search className="size-5" /></button>
@@ -55,8 +55,8 @@ export function Sidebar({ siteName, siteIcon, items, links }: Props) {
 
       {/* desktop sidebar */}
       <aside className="hidden w-60 shrink-0 flex-col border-r bg-sidebar text-sidebar-foreground lg:flex xl:w-64">
-        <Link href="/" className="flex h-16 items-center gap-3 px-6 text-lg font-semibold">
-          {siteIcon} {siteName}
+        <Link href="/" className="flex h-16 min-w-0 items-center gap-3 px-6 text-lg font-semibold">
+          {siteIcon} <span className="truncate">{siteName}</span>
         </Link>
         <div className="flex-1 overflow-y-auto px-3">
           <nav className="space-y-0.5">

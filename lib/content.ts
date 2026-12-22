@@ -34,6 +34,8 @@ export interface RobotsRule {
   allow?: string | string[];
   disallow?: string | string[];
   crawlDelay?: number;
+  /** Non-standard per-user-agent directives, e.g. `{ "Content-Signal": "ai-train=no, search=yes, ai-input=yes" }` */
+  other?: Record<string, string | number | Array<string | number>>;
 }
 
 export interface RobotsConfig {

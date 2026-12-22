@@ -5,6 +5,12 @@ import { absoluteUrl, siteBase } from "@/lib/seo";
 export const dynamic = "force-static";
 
 const DEFAULT_RULE: RobotsRule = { userAgent: "*", allow: "/" };
+const CONTENT_SIGNAL = "ai-train=no, search=yes, ai-input=yes";
+
+const withContentSignal = (rule: RobotsRule): RobotsRule => ({
+  ...rule,
+  other: { "Content-Signal": CONTENT_SIGNAL, ...(rule.other ?? {}) },
+});
 
 const isRule = (value: unknown): value is RobotsRule => {
   if (!value || typeof value !== "object" || Array.isArray(value)) return false;
@@ -42,7 +48,7 @@ export default function robots(): MetadataRoute.Robots {
         : base || undefined;
 
   return {
-    rules: rules.length ? rules : [DEFAULT_RULE],
+    rules: (rules.length ? rules : [DEFAULT_RULE]).map(withContentSignal),
     ...(sitemap ? { sitemap } : {}),
     ...(host ? { host } : {}),
   };

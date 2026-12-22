@@ -29,7 +29,7 @@ export function Feed({ title, description, scope, initial, total }: Props) {
     >
       <div className="flex h-16 shrink-0 items-center justify-between px-6">
         <div className="min-w-0">
-          <h1 className="truncate text-lg font-medium leading-tight">{title}</h1>
+          <h2 className="truncate text-lg font-medium leading-tight">{title}</h2>
           {description && <p className="truncate text-xs text-muted-foreground">{description}</p>}
         </div>
         <SearchButton className="text-muted-foreground hover:text-foreground" />

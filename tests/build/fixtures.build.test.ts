@@ -45,7 +45,8 @@ test("relative links between posts are rewritten to site URLs", () => {
   assert.ok(links.includes("/fx/news/2026/launch/#intro"), "../news/2026/launch.md#intro");
   assert.ok(links.includes("/fx/news/old%20post/"), "<../news/(archive)/old post.md>");
   assert.ok(!links.includes("setup"), "extension-less relative link must be rewritten too");
-  assert.ok(!links.some((l) => l.endsWith(".md")), "no link may keep a .md target");
+  const anchors = [...read("handbook/index.html").matchAll(/<a\b[^>]*href="([^"]*)"/g)].map((m) => m[1]);
+  assert.ok(!anchors.some((l) => l.endsWith(".md")), "no content link may keep a .md target");
 });
 
 test("wikilinks, embeds and images resolve under the base path", () => {
@@ -67,6 +68,19 @@ test("site metadata comes from the vault's root meta.json", () => {
   const home = read("index.html");
   assert.match(home, /<title>Fixture Basic<\/title>/);
   assert.ok(hrefs(home).includes("https://example.com"));
+});
+
+test("pages use semantic landmarks, a single h1 and content-signal metadata", () => {
+  for (const f of ["index.html", "handbook/index.html", "handbook/setup/index.html", "tag/project~alpha/index.html"]) {
+    const html = read(f);
+    assert.equal((html.match(/<h1\b/g) ?? []).length, 1, `exactly one h1 in ${f}`);
+    assert.match(html, /<footer\b/, `footer in ${f}`);
+    assert.match(html, /Content-Signal/, `content signal in ${f}`);
+  }
+  assert.match(read("index.html"), /<link rel="alternate" type="text\/markdown" href="https:\/\/example\.com\/fx\/index\.md"/);
+  assert.match(read("robots.txt"), /Content-Signal: ai-train=no, search=yes, ai-input=yes/);
+  assert.ok(fs.existsSync(path.join(out, "index.md")), "missing index.md");
+  assert.match(read("index.md"), /^# Fixture Basic/);
 });
 
 test("pages expose canonical, Open Graph and JSON-LD metadata; llms-full.txt is generated", () => {

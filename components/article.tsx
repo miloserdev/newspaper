@@ -25,7 +25,7 @@ export function ArticleView({ doc, className = "", back = true }: { doc: Doc; cl
         </Link>}
         {doc.image && (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={doc.image.startsWith("/") && !doc.image.startsWith("//") ? BASE_PATH + doc.image : doc.image} alt="" className="mb-6 w-full rounded-xl border" />
+          <img src={doc.image.startsWith("/") && !doc.image.startsWith("//") ? BASE_PATH + doc.image : doc.image} alt={doc.title} className="mb-6 w-full rounded-xl border" />
         )}
         <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
           <Badge variant="secondary">{doc.sectionTitle}</Badge>

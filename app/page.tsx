@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { getHomeLanding, getRootIndex, getSite } from "@/lib/content";
-import { ogImageUrl, pageUrl } from "@/lib/seo";
+import { absoluteUrl, ogImageUrl, pageUrl } from "@/lib/seo";
 import { queryFeed } from "@/lib/feed";
 import { Feed } from "@/components/feed";
 import { EmptyReader } from "@/components/empty-reader";
@@ -13,7 +13,7 @@ export function generateMetadata(): Metadata {
   return {
     title: { absolute: site.title },
     description: site.description,
-    alternates: { canonical: url },
+    alternates: { canonical: url, types: { "text/markdown": absoluteUrl("/index.md") } },
     openGraph: {
       title: site.title,
       description: site.description,
@@ -43,9 +43,15 @@ export default function Home() {
       {rootIndex ? (
         <ArticleView doc={rootIndex} className="hidden lg:block" back={false} />
       ) : landing ? (
-        <AutoOpen href={landing.href} />
+        <>
+          <h1 className="sr-only">{site.title}</h1>
+          <AutoOpen href={landing.href} />
+        </>
       ) : (
-        <EmptyReader />
+        <>
+          <h1 className="sr-only">{site.title}</h1>
+          <EmptyReader />
+        </>
       )}
     </>
   );
