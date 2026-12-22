@@ -1,5 +1,5 @@
 import { getSite, type Doc } from "./content";
-import { absoluteUrl, pageUrl, siteBase } from "./seo";
+import { absoluteUrl, ogImageUrl, pageUrl, siteBase } from "./seo";
 
 function owner() {
   const site = getSite();
@@ -40,7 +40,7 @@ export function articleJsonLd(doc: Doc) {
   const sectionUrl = pageUrl(`/${doc.section}`);
   const description = doc.description || doc.excerpt;
   const words = doc.text ? doc.text.split(/\s+/).filter(Boolean).length : 0;
-  const image = articleImage(doc);
+  const image = articleImage(doc) ?? ogImageUrl(doc);
   const publisher = owner();
 
   const article: Record<string, unknown> = {

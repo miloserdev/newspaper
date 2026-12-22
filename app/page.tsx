@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { getHomeLanding, getRootIndex, getSite } from "@/lib/content";
-import { pageUrl } from "@/lib/seo";
+import { ogImageUrl, pageUrl } from "@/lib/seo";
 import { queryFeed } from "@/lib/feed";
 import { Feed } from "@/components/feed";
 import { EmptyReader } from "@/components/empty-reader";
@@ -20,6 +20,13 @@ export function generateMetadata(): Metadata {
       url,
       siteName: site.title,
       type: "website",
+      images: [{ url: ogImageUrl(), width: 1200, height: 630, alt: site.title, type: "image/png" }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: site.title,
+      description: site.description,
+      images: [{ url: ogImageUrl(), alt: site.title }],
     },
   };
 }

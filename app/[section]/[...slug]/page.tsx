@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { getDoc, getDocs, getFolderLanding, getFolderParams, getSite } from "@/lib/content";
-import { absoluteUrl, pageUrl } from "@/lib/seo";
+import { absoluteUrl, ogImageUrl, pageUrl } from "@/lib/seo";
 import { ArticleView } from "@/components/article";
 import { AutoOpen } from "@/components/auto-open";
 
@@ -25,6 +25,7 @@ export async function generateMetadata({ params }: { params: Promise<P> }) {
         ? absoluteUrl(doc.image)
         : undefined
     : undefined;
+  const cardImage = image ?? ogImageUrl(doc);
   const source = site.source ? `${site.source}/${doc.file}` : undefined;
   return {
     title: doc.title,
@@ -43,12 +44,17 @@ export async function generateMetadata({ params }: { params: Promise<P> }) {
       publishedTime: new Date(doc.date).toISOString(),
       modifiedTime: new Date(doc.updated).toISOString(),
       tags: doc.tags,
-      ...(image ? { images: [{ url: image }] } : {}),
+      images: [
+        image
+          ? { url: image, alt: doc.title }
+          : { url: cardImage, width: 1200, height: 630, type: "image/png", alt: doc.title },
+      ],
     },
     twitter: {
-      card: "summary",
+      card: "summary_large_image",
       title: doc.title,
       description,
+      images: [{ url: cardImage, alt: doc.title }],
     },
   };
 }

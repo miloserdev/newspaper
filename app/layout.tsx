@@ -9,6 +9,7 @@ import { Analytics } from "@/components/analytics";
 import { toReactProps } from "@/lib/script-tags";
 import { BASE_PATH } from "@/lib/base-path";
 import { jsonLdString, websiteJsonLd } from "@/lib/jsonld";
+import { ogImageUrl, pageUrl } from "@/lib/seo";
 
 export function generateMetadata(): Metadata {
   const site = getSite();
@@ -22,6 +23,20 @@ export function generateMetadata(): Metadata {
     title: { default: site.title, template: `%s — ${site.title}` },
     description: site.description,
     ...(metadataBase ? { metadataBase } : {}),
+    openGraph: {
+      title: site.title,
+      description: site.description,
+      url: pageUrl("/"),
+      siteName: site.title,
+      type: "website",
+      images: [{ url: ogImageUrl(), width: 1200, height: 630, alt: site.title, type: "image/png" }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: site.title,
+      description: site.description,
+      images: [{ url: ogImageUrl(), alt: site.title }],
+    },
   };
 }
 

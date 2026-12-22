@@ -1,4 +1,4 @@
-import { getSite } from "./content";
+import { getSite, type Doc } from "./content";
 
 const BASE_PATH = (process.env.NEXT_PUBLIC_BASE_PATH ?? "").replace(/\/+$/, "");
 const TRAILING_SLASH = process.env.NEXT_PUBLIC_TRAILING_SLASH === "1";
@@ -33,4 +33,16 @@ export function absoluteUrl(path: string, trailingSlash = false): string {
 /** URL of a rendered page, using the trailing-slash form when the deployment requires it */
 export function pageUrl(path: string): string {
   return absoluteUrl(path, TRAILING_SLASH);
+}
+
+/** Static Open Graph / Twitter card image path for a document, or the site default */
+export function ogImagePath(doc?: Doc): string {
+  if (!doc) return "/og/default.png";
+  const segments = [doc.section, ...doc.slug].map((s) => encodeURIComponent(s));
+  return `/og/${segments.join("/")}/og.png`;
+}
+
+/** Absolute Open Graph / Twitter card image URL */
+export function ogImageUrl(doc?: Doc): string {
+  return absoluteUrl(ogImagePath(doc));
 }
