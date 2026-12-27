@@ -11,6 +11,20 @@ function owner() {
   };
 }
 
+function person() {
+  const site = getSite();
+  const external = site.links.find((l) => /^https?:\/\//i.test(l.href));
+  const base = (site.url || siteBase() || "").replace(/\/+$/, "");
+  const rawName = (external?.title.replace(/^@/, "") || site.title).trim();
+  const name = rawName ? rawName.charAt(0).toUpperCase() + rawName.slice(1) : rawName;
+  return {
+    "@type": "Person",
+    "@id": base ? `${base}/#me` : `${pageUrl("/")}#me`,
+    name,
+    url: base ? `${base}/` : pageUrl("/"),
+  };
+}
+
 function articleImage(doc: Doc): string | undefined {
   if (!doc.image) return undefined;
   if (/^https?:\/\//i.test(doc.image)) return doc.image;
@@ -42,6 +56,7 @@ export function articleJsonLd(doc: Doc) {
   const words = doc.text ? doc.text.split(/\s+/).filter(Boolean).length : 0;
   const image = articleImage(doc) ?? ogImageUrl(doc);
   const publisher = owner();
+  const author = person();
 
   const article: Record<string, unknown> = {
     "@type": "TechArticle",
@@ -66,7 +81,7 @@ export function articleJsonLd(doc: Doc) {
           },
         }
       : {}),
-    author: publisher,
+    author,
     publisher,
     isPartOf: {
       "@type": "WebSite",

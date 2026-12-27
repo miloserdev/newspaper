@@ -90,6 +90,7 @@ test("pages expose canonical, Open Graph and JSON-LD metadata; llms-full.txt is 
   assert.match(head, /<meta property="og:type" content="article"/);
   assert.match(head, /<link rel="alternate" type="text\/plain" title="llms-full\.txt" href="\/fx\/llms-full\.txt"/);
   assert.match(setup, /<script type="application\/ld\+json">[^<]*"@type":"TechArticle"/);
+  assert.match(setup, /<script type="application\/ld\+json">[^<]*"author":\{"@type":"Person","@id":"https:\/\/example\.com\/#me","name":"Example","url":"https:\/\/example\.com\/"\}/);
   assert.match(setup, /<script type="application\/ld\+json">[^<]*"@type":"BreadcrumbList"/);
   assert.ok(fs.existsSync(path.join(out, "llms-full.txt")), "missing llms-full.txt");
   const full = read("llms-full.txt");
